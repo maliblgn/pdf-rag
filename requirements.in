@@ -1,0 +1,13 @@
+# Doğrudan seçilen paketler. Kilitli tam liste requirements.txt'de:
+#   .\.venv\Scripts\python -m pip install -r requirements.in
+#   .\.venv\Scripts\python -m pip freeze > requirements.txt  (sonra baştaki notu geri ekle)
+fastapi
+uvicorn
+httpx
+sentence-transformers
+numpy
+pytest
+pdfplumber
+pypdf
+snowballstemmer
+pytest-playwright

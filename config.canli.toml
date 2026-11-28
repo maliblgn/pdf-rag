@@ -1,0 +1,23 @@
+# Canlı ayar katmanı (Oracle Cloud sunucusu, Caddy arkasında): config.toml'un yalnızca farklı olan
+# değerleri. RAG_CONFIG_OVERLAY=config.canli.toml ile etkinleşir (Dockerfile). Gizli bilgiler burada
+# değil, sunucudaki /opt/pdfrag/.env dosyasında: GROQ_API_KEY, SESSION_SECRET.
+
+[server]
+# Konteyner içinde; dışarıya yalnızca compose ağındaki Caddy erişir.
+host = "0.0.0.0"
+port = 7860
+
+[llm]
+provider = "openai_compat"
+
+[sessions]
+mode = "multi"
+# Site doğrudan kendi adresinde açılır (iframe yok); HTTPS'i Caddy sağlar.
+cookie_secure = true
+cookie_samesite = "lax"
+cookie_partitioned = false
+# Tek proxy (Caddy): Caddy istemcinin gönderdiği X-Forwarded-For'u atar ve istemci IP'sini yazar;
+# en sağdaki girdi istemcidir.
+trust_proxy = true
+proxy_hops = 0
+proxy_diagnostics = false

@@ -1,0 +1,6 @@
+# Linux sunucuda çalışan dosyalar Windows'ta da LF kalır (kabuk betikleri CRLF ile bozulur).
+*.sh text eol=lf
+Dockerfile text eol=lf
+Caddyfile text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf

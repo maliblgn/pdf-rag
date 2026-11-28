@@ -1,0 +1,29 @@
+{
+  "name": "yerel-pdf-rag-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "pdfjs-assets": "node scripts/copy-pdfjs-assets.mjs",
+    "predev": "npm run pdfjs-assets",
+    "dev": "vite",
+    "prebuild": "npm run pdfjs-assets",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "test": "node --test \"tests/**/*.test.ts\""
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.4.299",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  }
+}

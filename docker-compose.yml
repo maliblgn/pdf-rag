@@ -1,0 +1,47 @@
+# Canlı sunucu (Oracle Cloud, aarch64): uygulama + Caddy (otomatik HTTPS, Let's Encrypt).
+# Uygulama dışarıya açılmaz; yalnızca Caddy 80/443'ü yayınlar. Gizli bilgiler ve site adresi
+# sunucudaki /opt/pdfrag/.env dosyasından gelir (depoya ve imaja girmez):
+#   RELEASE=<sürüm> docker compose -p pdfrag --env-file /opt/pdfrag/.env up -d --build
+name: pdfrag
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: .
+    # Her yayın kendi etiketini taşır; geri almada yeniden derleme gerekmez.
+    image: pdf-rag-canli:${RELEASE:-latest}
+    env_file: ${PDFRAG_ENV_FILE:-/opt/pdfrag/.env}
+    restart: unless-stopped
+    expose:
+      - "7860"
+    volumes:
+      # SQLite, PDF'ler, loglar ve günlük sayaçlar: yeniden başlatma ve yeni sürümde korunur.
+      - pdfrag_data:/home/user/app/data
+    logging: *logging
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS /opt/pdfrag/.env içinde olmalı}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Sertifikalar kalıcı; her yeniden başlatmada yeniden alınıp Let's Encrypt sınırına takılmasın.
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+
+volumes:
+  pdfrag_data:
+  caddy_data:
+  caddy_config:

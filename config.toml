@@ -1,0 +1,204 @@
+# Tüm ayarların tek kaynağı. Göreli yollar bu dosyanın klasörüne göre çözülür.
+
+[server]
+host = "127.0.0.1"
+port = 8765
+
+[llm]
+# Cevap modeli sağlayıcısı: "ollama" (yerel) ya da "openai_compat" (OpenAI uyumlu API, ör. Groq).
+# İstem, token bütçesi ([answer]) ve arama iki sağlayıcıda da aynıdır.
+provider = "ollama"
+
+[ollama]
+base_url = "http://127.0.0.1:11434"
+model = "qwen3.5:4b-q4_K_M"
+num_ctx = 4096
+num_predict = 700
+# GPU'ya yüklenecek katman sayısı. Ollama varsayılanı bu kartta modelin ~%48'ini GPU'ya koyup
+# 13 token/sn veriyor; 30 katman 36 token/sn ve ~1,4 GB boş VRAM bırakıyor (ILERLEME.md, 1. aşama).
+num_gpu = 30
+# Üretim ayarları. Modelin Ollama varsayılanları (temperature 1, presence_penalty 1.5) aynı soruya
+# koşudan koşuya farklı cevap ve kaynaktan aktarılan adlarda bozulma üretiyordu; tekrarı cezalandıran
+# presence_penalty kaynaktaki sayı ve adları birebir aktarmayı zorlaştırır (ILERLEME.md, 3. aşama).
+# temperature 0: üç koşuda durum, kaynak ve metin birebir aynı; doğruluk 0.2'nin koşudan koşuya
+# aralığında. Bedeli: kötü cevaplar da sabitlenir (ILERLEME.md, 5. aşama 6. madde).
+temperature = 0.0
+presence_penalty = 0.0
+connect_timeout_seconds = 5
+# Soğuk açılışta model diskten yüklendiği için okuma süresi cevap hedefinden (30 sn) uzun tutulur.
+request_timeout_seconds = 120
+keep_alive = "10m"
+
+[openai_compat]
+base_url = "https://api.groq.com/openai/v1"
+# Model C1'de API'nin model listesinden seçilir (ILERLEME.md, C1).
+model = "qwen/qwen3.8-27b"
+# Anahtar yalnızca bu ortam değişkeninden okunur (yerelde .env, Spaces'te Secrets).
+api_key_env = "GROQ_API_KEY"
+# "json_schema": şemaya kısıtlı çözümleme (strict); "json_object": geçerli JSON + mevcut şema doğrulaması.
+# qwen3.8-27b'de strict json_schema 8 denemenin 4'ünde bozuk çıktı verdi ("Failed to generate JSON"),
+# json_object 4/4 geçerli (ILERLEME.md, C1).
+response_format = "json_object"
+# Düşünme çıktısı cevaba karışmasın. Boş dize: parametre gönderilmez. qwen3: "none";
+# gpt-oss "none" kabul etmez (low/medium/high) ve reasoning_format desteklemez.
+reasoning_effort = "none"
+reasoning_format = "hidden"
+temperature = 0.0
+# Ollama ile aynı sınırlar: [answer] bütçeleri iki sağlayıcıda da aynı denetlenir (adil karşılaştırma).
+max_tokens = 700
+context_tokens = 4096
+connect_timeout_seconds = 5
+request_timeout_seconds = 60
+# 429'da Retry-After kadar beklenip yeniden denenir; istenen bekleme bu sınırı aşarsa
+# (günlük kota) beklenmez, kota hatası döner.
+max_retries = 3
+retry_max_wait_seconds = 30
+
+[embedding]
+model = "intfloat/multilingual-e5-small"
+device = "cpu"
+batch_size = 32
+# Model yalnızca yerel önbellekten yüklenir; ilk kurulumda: python -m backend.rag.embedding
+local_files_only = true
+
+[paths]
+data_dir = "data"
+log_dir = "data/logs"
+pdf_dir = "data/pdfs"
+db_path = "data/rag.sqlite3"
+# Derlenmiş arayüz (npm --prefix frontend run build); yoksa "/" derleme komutunu gösterir.
+frontend_dist = "frontend/dist"
+
+[sessions]
+# "single": yerel tek kullanıcı (varsayılan; çerez ve sınır yok). "multi": herkese açık site; her tarayıcı
+# imzalı çerezle anonim bir oturum alır, belgeler ve sohbetler oturuma bağlıdır (CANLI-Plan.md, C2).
+mode = "single"
+# Çerez ve IP özetlerinin imza anahtarı bu ortam değişkeninden okunur (en az 32 karakter).
+secret_env = "SESSION_SECRET"
+cookie_name = "pdfrag_oturum"
+cookie_secure = true
+# Spaces iframe'inde üçüncü taraf çerez sorunu çıkarsa "none" + partitioned (C4'te sınanacak).
+cookie_samesite = "lax"
+cookie_partitioned = false
+# true: istemci IP'si güvenilen proxy'nin eklediği X-Forwarded-For girdisinden (en sağdaki) alınır.
+trust_proxy = false
+# X-Forwarded-For'da sağdan kaç girdi atlanacağı; 0 en sağdaki girdi. Doğru değer proxy_diagnostics ile bulunur.
+proxy_hops = 0
+# Geçici tanı: her istekte X-Forwarded-For girdi sayısı ve HMAC özetleri loglanır (ham IP yazılmaz).
+proxy_diagnostics = false
+# Son etkinlikten bu kadar saat sonra oturumun bütün verisi ve dosyaları silinir.
+retention_hours = 24
+cleanup_interval_minutes = 30
+max_upload_mb = 20
+max_pages = 300
+max_documents = 5
+# Günlük sayaçlar UTC günüyle sıfırlanır. IP sınırı çerezi silerek oturum sınırını aşmayı zorlaştırır;
+# IP yalnızca HMAC özetiyle saklanır.
+max_questions_per_day = 15
+max_questions_per_ip_per_day = 40
+max_uploads_per_ip_per_day = 15
+# Site geneli günlük model token bütçesi (sağlayıcının bildirdiği token; Groq ücretsiz kotası ≈ 200 bin).
+daily_token_budget = 170000
+# Model çağrıları tek sırada; son 60 sn'deki token bu sınırı aşacaksa beklenir (Groq: dakikada 8000).
+tokens_per_minute = 7500
+model_queue_timeout_seconds = 45
+
+[logging]
+level = "INFO"
+file_name = "app.log"
+max_bytes = 5000000
+backup_count = 5
+
+[extraction]
+# Harf aralığı eşiği, yazı boyutuna oranla. Sabit eşik (pdfplumber varsayılanı 3 pt) dar
+# aralıklı İngilizce makalelerde kelimeleri birleştiriyor (ILERLEME.md, 2. aşama profili).
+x_tolerance_ratio = 0.15
+# Aynı satır sayılacak kelimeler arasındaki en büyük dikey fark (pt).
+line_tolerance = 3
+# Bu sayıdan az karakterli sayfa metinsiz sayılır.
+min_page_chars = 30
+# Tekrar eden üst/alt bilgi yalnızca sayfa yüksekliğinin bu oranındaki kenar bölgelerinde aranır.
+edge_zone_ratio = 0.15
+repeat_min_pages = 3
+repeat_page_ratio = 0.5
+repeat_position_tolerance = 6
+# Sütun boşluğu en az (sayfadaki ortanca yazı boyutu x bu oran) genişliğinde olmalı.
+gutter_font_ratio = 0.7
+gutter_min_x_ratio = 0.3
+gutter_max_x_ratio = 0.7
+column_min_band_lines = 6
+column_min_side_lines = 3
+# Sütun boşluğu belgenin ortak sütun boşluğundan en fazla bu kadar (pt) sapabilir; tam
+# genişlikteki tabloların hücre boşluğu sütun sanılmasın.
+column_gutter_tolerance = 4
+# Satırlar arası boşluk (ortanca satır yüksekliği x bu oran) aşılırsa yeni blok başlar.
+block_gap_ratio = 0.8
+# Etiket–değer tablosu iki metin sütunu sayılmaz: bandın sağ parçalarından en az bu oranı rakam
+# içeriyor ve sol parçaların sütunu doldurma oranı (ortanca) en çok bu kadarsa bant bölünmez.
+# Teşhis: takvim bantlarında sağ oran 0,75–1,0 ve sol doluluk 0,56–0,79; sağ oranı yüksek düzyazı
+# ve kaynakça bantlarında sol doluluk en az 0,913 (ILERLEME.md, 5. aşama 2. düzeltme turu, 1a).
+table_band_min_value_ratio = 0.5
+table_band_max_left_fill = 0.85
+
+[chunking]
+max_tokens = 384
+overlap_tokens = 48
+model_max_tokens = 512
+
+[tables]
+# Tablo bölgesi: en az bu kadar sayısal satır (en az iki sayı içeren, sayıyla biten tam genişlik satırı).
+min_data_rows = 3
+# Bölge içinde sayısız satır (alt başlık, iki satıra bölünmüş etiket) en fazla bu kadar kelime olabilir.
+max_label_words = 8
+# İlk sayısal satırın üstünde aranacak en fazla başlık satırı ve başlık satırı kelime sınırı.
+max_header_lines = 6
+max_header_words = 14
+# Satır aralığı oranları (ortanca satır yüksekliği x oran): bölge içi ve başlık ile bölge arası.
+# Tablo satırları metin satırlarından seyrek dizilir (finansal tablolarda 2-4 satır yüksekliği).
+region_gap_ratio = 4.0
+header_gap_ratio = 4.0
+# Sütun kümelemesinde sağ kenar hizası toleransı (ortanca yazı boyutu x oran).
+column_tolerance_ratio = 1.0
+# Değer tablosunun önekine eklenen bağlamın (sayfa başlığı, tablonun alt başlığı) en çok karakter sayısı
+# (5. aşama 3. düzeltme turu, B; 1b'nin başlık sınırıyla aynı).
+context_max_chars = 200
+
+[search]
+candidates_per_channel = 20
+final_k = 5
+rrf_k = 60
+# Seçilen ve modele giden parçalarda (komşular dahil) belge ve tablo başına üst sınır; 0 sınırsız.
+max_chunks_per_document = 0
+max_chunks_per_table = 0
+# Takip sorusunda (sohbette önceki soru varsa) iki arama yapılır: önceki + mevcut soru ve yalnızca
+# mevcut soru. İlk aramanın bu kadar sonucu korunur; kalan yerlere ikinci aramanın tekrar etmeyen
+# en iyi sonuçları girer (ILERLEME.md, 5. aşama).
+follow_up_keep_combined = 3
+
+[documents]
+max_upload_mb = 100
+
+[answer]
+# Bütçe Qwen tokenizer'ıyla sayılır; tokenizer ilk kurulumda indirilir: python -m backend.rag.qwen_tokens
+tokenizer_repo = "Qwen/Qwen3.5-4B"
+# Bütçeler (Qwen token). Toplamları + [ollama].num_predict, num_ctx'i aşamaz.
+system_budget = 450
+history_budget = 300
+sources_budget = 2550
+safety_margin = 96
+# İsteme eklenecek en fazla önceki soru-cevap turu (bütçe ayrıca uygulanır).
+max_history_turns = 3
+# Bir belgenin parçaları modele verildiğinde o belgenin üst bilgi satırları (her sayfada tekrar
+# ettiği için gövdeden ayıklanan belge adı, birim, tarih vb.) ilk kaynağın başlığında bir kez verilir.
+# Belge başına üst sınır (Qwen token); kaynak bütçesine dahildir.
+header_max_tokens = 80
+# Seçilen parçaların aynı belgedeki komşuları bütçe kalırsa eklenir.
+neighbor_context = true
+# Cevap üretimi bu süreyi aşarsa "süre aşımı" döner. Hedef 30 sn; bu sınır hatanın sınırıdır.
+timeout_seconds = 60
+# Açılışta model boş bir istekle belleğe yüklenir.
+warmup_on_start = true
+# Model `celiski` dese de gösterilen durum `cevaplandi` olur; cevap metni ve kaynaklar değişmez.
+# Model farklı birim, düzey ya da dönem için verilen ayrı değerleri çelişki sayıyordu; istemle
+# tanımlamak hatayı başka sınıflara taşıdı (ILERLEME.md, 5. aşama 2. düzeltme turu, madde 3a).
+conflict_as_answered = true

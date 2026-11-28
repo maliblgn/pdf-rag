@@ -1,0 +1,277 @@
+@import "tailwindcss";
+
+/* Fonts are bundled (SIL OFL, see assets/fonts); the app must work offline, so nothing is fetched. */
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./assets/fonts/figtree-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./assets/fonts/figtree-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("./assets/fonts/literata-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("./assets/fonts/literata-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Colors live in plain custom properties so the theme can switch at runtime;
+   `inline` makes the utilities read the variable instead of a baked value. */
+@theme inline {
+  --font-sans: "Figtree", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Literata", Cambria, Georgia, serif;
+
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-quote: var(--quote);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #e9ebef;
+  --sheet: #ffffff;
+  --raised: #f1f3f6;
+  --ink: #1b1d22;
+  --muted: #555b66;
+  --rule: #d9dde3;
+  --accent: #2f4fbf;
+  --accent-soft: #e6ebff;
+  --on-accent: #ffffff;
+  --quote: #f6f6f2;
+  --warn: #7a4e00;
+  --warn-soft: #fdf4e1;
+  --error: #a3261b;
+  --error-soft: #fcecea;
+  --ok: #2f6b3f;
+  --ok-soft: #e8f4eb;
+}
+
+/* Dark values appear twice: once for the system setting, once for an explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #121316;
+    --sheet: #1d1f24;
+    --raised: #2a2d34;
+    --ink: #e4e5e9;
+    --muted: #a4a7b0;
+    --rule: #363941;
+    --accent: #9db2ff;
+    --accent-soft: #283252;
+    --on-accent: #121833;
+    --quote: #24262b;
+    --warn: #f0d08a;
+    --warn-soft: #2b2416;
+    --error: #ffb4a8;
+    --error-soft: #35201e;
+    --ok: #8fd3a0;
+    --ok-soft: #1b2b20;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121316;
+  --sheet: #1d1f24;
+  --raised: #2a2d34;
+  --ink: #e4e5e9;
+  --muted: #a4a7b0;
+  --rule: #363941;
+  --accent: #9db2ff;
+  --accent-soft: #283252;
+  --on-accent: #121833;
+  --quote: #24262b;
+  --warn: #f0d08a;
+  --warn-soft: #2b2416;
+  --error: #ffb4a8;
+  --error-soft: #35201e;
+  --ok: #8fd3a0;
+  --ok-soft: #1b2b20;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* On phones the visible height changes with the browser bars and the keyboard. */
+@supports (height: 100dvh) {
+  #root {
+    height: 100dvh;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* In the base layer so a component can opt out with a utility (unlayered CSS would win). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* The source window rises gently into place over a fading backdrop. */
+@keyframes source-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes source-window-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.source-backdrop {
+  animation: source-backdrop-in 180ms ease-out;
+}
+.source-window {
+  animation: source-window-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Phone: the source rises from the bottom edge as a full-screen sheet; the library slides in. */
+@keyframes source-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.source-sheet {
+  animation: source-sheet-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.drawer-backdrop {
+  animation: source-backdrop-in 180ms ease-out;
+}
+.drawer-panel {
+  animation: drawer-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* PDF.js text layer, reduced from pdfjs-dist/web/pdf_viewer.css (Apache-2.0): transparent text
+   laid over the canvas so the page can be selected and copied. */
+.textLayer {
+  color-scheme: only light;
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+
+  :is(span, br) {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    user-select: text;
+  }
+
+  > :not(.markedContent),
+  .markedContent span:not(.markedContent) {
+    z-index: 1;
+    --font-height: 0;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    --scale-x: 1;
+    --rotate: 0deg;
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  }
+
+  .markedContent {
+    display: contents;
+  }
+
+  span[role="img"] {
+    user-select: none;
+    cursor: default;
+  }
+
+  ::selection {
+    background: rgb(47 79 191 / 0.3);
+    color: transparent;
+  }
+
+  br::selection {
+    background: transparent;
+  }
+
+  .endOfContent {
+    display: block;
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: 0;
+    cursor: default;
+    user-select: none;
+  }
+
+  &.selecting .endOfContent {
+    top: 0;
+  }
+}
