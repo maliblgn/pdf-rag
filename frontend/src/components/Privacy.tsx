@@ -102,7 +102,7 @@ export function PrivacyDialog({ hours, onClose }: { hours: number; onClose: () =
             da hesap istenmez.
           </Part>
           <Part title="Nereye gider">
-            PDF'lerin ve sohbetlerin, sitenin çalıştığı Hugging Face sunucusunda tutulur. Soru sorduğunda sorun ve
+            PDF'lerin ve sohbetlerin, sitenin kendi sunucusunda (Oracle Cloud, Frankfurt) tutulur. Soru sorduğunda sorun ve
             belgelerinin yalnızca ilgili kısımları cevap üretmek için Groq'a gönderilir. {GROQ_NOTE} IP adresin, kötüye
             kullanımı sınırlamak için yalnızca geri çevrilemeyen bir özet olarak tutulur.
           </Part>

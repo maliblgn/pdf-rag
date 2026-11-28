@@ -1,4 +1,4 @@
-"""Konteyner girişi (Hugging Face Spaces): python -m backend.app.serve
+"""Konteyner girişi: python -m backend.app.serve
 
 Tarayıcı açmaz, Ollama denetlemez (o iş yerelde run.py'nin). Çok kullanıcılı modda gizli bilgiler
 (model anahtarı, oturum imza anahtarı) ortamda yoksa açılmaz; değerler hiçbir yere yazılmaz.
@@ -32,7 +32,7 @@ def main() -> int:
         return 2
     missing = missing_secrets(config)
     if missing:
-        print("HATA: ortam değişkeni eksik: " + ", ".join(missing) + ". Spaces'te Settings → Secrets.",
+        print("HATA: ortam değişkeni eksik: " + ", ".join(missing) + ". Sunucuda /opt/pdfrag/.env dosyasına ekleyin.",
               file=sys.stderr)
         return 2
     uvicorn.run(

@@ -196,7 +196,7 @@ def test_privacy_notice_is_remembered_and_dialog_explains(page, multi_server):  
     notice.get_by_role("button", name="Ayrıntılar").click()
     dialog = page.get_by_test_id("privacy-dialog")
     for text in ("Hangi veri", "Nereye gider", "Ne kadar saklanır", "Nasıl silinir",
-                 "PDF'lerin ve sohbetlerin, sitenin çalıştığı Hugging Face sunucusunda tutulur.",
+                 "PDF'lerin ve sohbetlerin, sitenin kendi sunucusunda (Oracle Cloud, Frankfurt) tutulur.",
                  "Groq hesabımızda veri saklama kapalı", "24 saat"):
         expect(dialog).to_contain_text(text)
     expect(dialog).not_to_contain_text("KVKK")
